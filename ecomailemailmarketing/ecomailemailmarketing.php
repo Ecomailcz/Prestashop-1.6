@@ -57,7 +57,7 @@ class ecomailemailmarketing extends Module
         $this->module_key = '3c90ebaffe6722aece11c7a66bc18bec';
         $this->name = 'ecomailemailmarketing';
         $this->tab = 'emailing';
-        $this->version = '2.2.3';
+        $this->version = '2.2.4';
         $this->author = 'Ecomail';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.0.0', 'max' => _PS_VERSION_];
@@ -238,6 +238,8 @@ class ecomailemailmarketing extends Module
                 $response = $this->getAPI()->prestaInstalled([
                     'webserviceKey' => $webserviceKey,
                     'store' => $this->context->shop->getBaseURL(true, true),
+                    'webserviceUrl' => sprintf('%s%s', $this->context->shop->getBaseURL(true, false), $this->context->shop->physical_uri),
+                    'shopId' => $currentShopId,
                     'listId' => Tools::getValue('list_id'),
                 ]);
 
@@ -251,7 +253,6 @@ class ecomailemailmarketing extends Module
             }
 
             Configuration::updateValue('ECOMAIL_LIST_ID', Tools::getValue('list_id'), false, null, $currentShopId);
-            Configuration::updateValue('ECOMAIL_LOAD_ORDER_DATA', Tools::getValue('load_order_data'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_LOAD_NAME', Tools::getValue('load_name'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_LOAD_ADDRESS', Tools::getValue('load_address'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_LOAD_BIRTHDAY', Tools::getValue('load_birthday'), false, null, $currentShopId);
@@ -331,24 +332,6 @@ class ecomailemailmarketing extends Module
                             'query' => $options,
                             'id' => 'id_option',
                             'name' => 'name',
-                        ],
-                    ],
-                    [
-                        'type' => 'switch',
-                        'class' => 't',
-                        'label' => $this->l('Update data based on order data'),
-                        'name' => 'load_order_data',
-                        'values' => [
-                            [
-                                'id' => 'active_on',
-                                'value' => 1,
-                                'label' => $this->l('Yes'),
-                            ],
-                            [
-                                'id' => 'active_off',
-                                'value' => 0,
-                                'label' => $this->l('No'),
-                            ],
                         ],
                     ],
                     [
@@ -604,7 +587,6 @@ class ecomailemailmarketing extends Module
         $helper->fields_value['form_id'] = Configuration::get('ECOMAIL_FORM_ID', null, null, $currentShopId);
         $helper->fields_value['form_account'] = Configuration::get('ECOMAIL_FORM_ACCOUNT', null, null, $currentShopId);
         $helper->fields_value['list_id'] = Configuration::get('ECOMAIL_LIST_ID', null, null, $currentShopId);
-        $helper->fields_value['load_order_data'] = Configuration::get('ECOMAIL_LOAD_ORDER_DATA', null, null, $currentShopId);
 
         $helper->fields_value['load_name'] = Configuration::get('ECOMAIL_LOAD_NAME', null, null, $currentShopId);
         $helper->fields_value['load_address'] = Configuration::get('ECOMAIL_LOAD_ADDRESS', null, null, $currentShopId);
@@ -830,76 +812,74 @@ class ecomailemailmarketing extends Module
     {
         $currentShopId = (int) Shop::getContextShopID();
 
-        if (Configuration::get('ECOMAIL_LOAD_ORDER_DATA', null, null, $currentShopId)) {
-            $customer = new Customer($params['order']->id_customer);
+        $customer = new Customer($params['order']->id_customer);
 
-            $nameData = [];
-            $birthdayData = [];
-            $addressData = [];
+        $nameData = [];
+        $birthdayData = [];
+        $addressData = [];
 
-            if (Configuration::get('ECOMAIL_LOAD_NAME', null, null, $currentShopId)) {
-                $nameData = [
-                    'name' => $customer->firstname,
-                    'surname' => $customer->lastname,
-                ];
-            }
-
-            if (Configuration::get('ECOMAIL_LOAD_BIRTHDAY', null, null, $currentShopId)) {
-                $birthdayData = [
-                    'birthday' => $customer->birthday,
-                ];
-            }
-
-            if (Configuration::get('ECOMAIL_LOAD_ADDRESS', null, null, $currentShopId)) {
-                $address = new Address($params['order']->id_address_invoice);
-                $country = new Country($address->id_country);
-
-                $addressData = [
-                    'city' => $address->city,
-                    'street' => $address->address1,
-                    'zip' => $address->postcode,
-                    'country' => $country->iso_code,
-                    'company' => $address->company,
-                ];
-            }
-
-            $groupTags = [];
-            if (Configuration::get('ECOMAIL_LOAD_GROUP', null, null, $currentShopId)) {
-                $groups = $customer->getGroups();
-
-                foreach ($groups as $group) {
-                    $group = new Group((int) $group);
-                    $group = (array) $group->name;
-
-                    if (count($group) === 0) {
-                        continue;
-                    }
-
-                    $groupTags[] = $group[array_keys($group)[0]];
-                }
-            }
-
-            $newsletterTags = $customer->newsletter ? ['prestashop', 'prestashop_newsletter'] : ['prestashop'];
-
-            $this->getAPI()
-                ->subscribeToList(
-                    Configuration::get('ECOMAIL_LIST_ID', null, null, $currentShopId),
-                    array_merge(
-                        [
-                            'email' => $customer->email,
-                            'tags' => array_merge($newsletterTags, $groupTags),
-                            'source' => 'prestashop_webhook',
-                        ],
-                        $nameData,
-                        $birthdayData,
-                        $addressData,
-                        ['custom_fields' => [
-                            'PRESTA_LANGUAGE' => (string) Language::getIsoById((int) $customer->id_lang),
-                        ]]
-                    ),
-                    (bool) $customer->newsletter
-                );
+        if (Configuration::get('ECOMAIL_LOAD_NAME', null, null, $currentShopId)) {
+            $nameData = [
+                'name' => $customer->firstname,
+                'surname' => $customer->lastname,
+            ];
         }
+
+        if (Configuration::get('ECOMAIL_LOAD_BIRTHDAY', null, null, $currentShopId)) {
+            $birthdayData = [
+                'birthday' => $customer->birthday,
+            ];
+        }
+
+        if (Configuration::get('ECOMAIL_LOAD_ADDRESS', null, null, $currentShopId)) {
+            $address = new Address($params['order']->id_address_invoice);
+            $country = new Country($address->id_country);
+
+            $addressData = [
+                'city' => $address->city,
+                'street' => $address->address1,
+                'zip' => $address->postcode,
+                'country' => $country->iso_code,
+                'company' => $address->company,
+            ];
+        }
+
+        $groupTags = [];
+        if (Configuration::get('ECOMAIL_LOAD_GROUP', null, null, $currentShopId)) {
+            $groups = $customer->getGroups();
+
+            foreach ($groups as $group) {
+                $group = new Group((int) $group);
+                $group = (array) $group->name;
+
+                if (count($group) === 0) {
+                    continue;
+                }
+
+                $groupTags[] = $group[array_keys($group)[0]];
+            }
+        }
+
+        $newsletterTags = $customer->newsletter ? ['prestashop', 'prestashop_newsletter'] : ['prestashop'];
+
+        $this->getAPI()
+            ->subscribeToList(
+                Configuration::get('ECOMAIL_LIST_ID', null, null, $currentShopId),
+                array_merge(
+                    [
+                        'email' => $customer->email,
+                        'tags' => array_merge($newsletterTags, $groupTags),
+                        'source' => 'prestashop_webhook',
+                    ],
+                    $nameData,
+                    $birthdayData,
+                    $addressData,
+                    ['custom_fields' => [
+                        'PRESTA_LANGUAGE' => (string) Language::getIsoById((int) $customer->id_lang),
+                    ]]
+                ),
+                (bool) $customer->newsletter
+            );
 
         $result = $this->getAPI()->createTransaction($params['order']);
 

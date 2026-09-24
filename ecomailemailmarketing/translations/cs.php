@@ -32,7 +32,6 @@ $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_0ad809c31dc04
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_cf5ec9fb9f7214a3db82a5a39fec5b48'] = 'Vložte Váš API klíč';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_8a290dc447c1b5c0d8216711c92f3301'] = 'Vyberte seznam kontaktů:';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_3879820bc83654c90aee5c487799df06'] = 'Vyberte list do kterého budou zapsáni noví zákazníci. Pokud jste jej vytvořili teprve nyní, může trvat až 30 minut, než bude možné se na něj napojit.';
-$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_7a9fb28e1a4d099f82e2dd845aaf43f0'] = 'Aktualizovat údaje na základě dat z objednávek';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_93cba07454f06a4a960172bbd6e2a435'] = 'Ano';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_bafd7322c6e97d25b6299b5d6fe8920b'] = 'Ne';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_ee008f507ac90d3b2e2754c8059aa365'] = 'Odesílat jména zákazníků';
