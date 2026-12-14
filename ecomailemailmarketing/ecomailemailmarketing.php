@@ -84,12 +84,28 @@ class ecomailemailmarketing extends Module
 
     public function uninstall(): bool
     {
+        $this->notifyEcomailAboutUninstall();
+
         return parent::uninstall()
-            && $this->getAPI()->prestaUninstalled()
             && $this->deleteWebserviceKey(null)
             && $this->unsetValues()
             && $this->unsetTab()
             && $this->unsetDatabase();
+    }
+
+    private function notifyEcomailAboutUninstall(): void
+    {
+        require_once __DIR__ . '/lib/api.php';
+
+        $apiKeys = [Configuration::getGlobalValue('ECOMAIL_API_KEY')];
+
+        foreach (Shop::getShops(false, null, true) as $shopId) {
+            $apiKeys[] = Configuration::get('ECOMAIL_API_KEY', null, null, (int) $shopId);
+        }
+
+        foreach (array_unique(array_filter($apiKeys)) as $apiKey) {
+            (new EcomailAPI())->setAPIKey($apiKey)->prestaUninstalled();
+        }
     }
 
     public function enable($force_all = false): bool
@@ -238,7 +254,7 @@ class ecomailemailmarketing extends Module
                 $response = $this->getAPI()->prestaInstalled([
                     'webserviceKey' => $webserviceKey,
                     'store' => $this->context->shop->getBaseURL(true, true),
-                    'webserviceUrl' => sprintf('%s%s', $this->context->shop->getBaseURL(true, false), $this->context->shop->physical_uri),
+                    'webserviceUrl' => $this->context->link->getAdminBaseLink(),
                     'shopId' => $currentShopId,
                     'listId' => Tools::getValue('list_id'),
                 ]);
@@ -811,6 +827,10 @@ class ecomailemailmarketing extends Module
     public function hookActionValidateOrder(array $params): void
     {
         $currentShopId = (int) Shop::getContextShopID();
+
+        if (!Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId)) {
+            return;
+        }
 
         $customer = new Customer($params['order']->id_customer);
 
