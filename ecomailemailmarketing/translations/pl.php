@@ -32,7 +32,6 @@ $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_0ad809c31dc04
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_cf5ec9fb9f7214a3db82a5a39fec5b48'] = 'Wprowadź klucz API';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_8a290dc447c1b5c0d8216711c92f3301'] = 'Wybierz listę kontaktów:';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_3879820bc83654c90aee5c487799df06'] = 'Wybierz listę kontaktów, na której zostaną zapisani nowi klienci. Jeśli dopiero ją utworzyłeś, połączenie z nią może potrwać do 30 minut.';
-$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_7a9fb28e1a4d099f82e2dd845aaf43f0'] = 'Aktualizuj dane na podstawie danych zamówienia';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_93cba07454f06a4a960172bbd6e2a435'] = 'Tak';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_bafd7322c6e97d25b6299b5d6fe8920b'] = 'Nie';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_ee008f507ac90d3b2e2754c8059aa365'] = 'Sychronizuj imiona i nazwiska klientów';
