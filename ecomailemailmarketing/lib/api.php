@@ -112,9 +112,15 @@ class EcomailAPI
         );
     }
 
-    protected function call(string $url, string $method, ?array $data, bool $apiNew)
+    protected function call(string $url, string $method, ?array $data, bool $apiNew, int $timeout = 0)
     {
         $ch = curl_init();
+
+        curl_setopt(
+            $ch,
+            CURLOPT_TIMEOUT,
+            $timeout
+        );
 
         curl_setopt(
             $ch,
@@ -285,7 +291,7 @@ class EcomailAPI
 
     public function prestaUninstalled(): bool
     {
-        $this->call('webhooks/prestashop-uninstall', 'POST', ['key' => $this->APIKey], true);
+        $this->call('webhooks/prestashop-uninstall', 'POST', ['key' => $this->APIKey], true, 10);
 
         return true;
     }
