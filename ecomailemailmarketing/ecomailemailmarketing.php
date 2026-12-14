@@ -135,6 +135,7 @@ class ecomailemailmarketing extends Module
         $configKeys = [
             'ECOMAIL_API_KEY',
             'ECOMAIL_APP_ID',
+            'ECOMAIL_CONSENT_MODE_V2',
             'ECOMAIL_FORM_ID',
             'ECOMAIL_FORM_ACCOUNT',
             'ECOMAIL_WEBSERVICE_KEY',
@@ -235,6 +236,7 @@ class ecomailemailmarketing extends Module
             }
 
             Configuration::updateValue('ECOMAIL_APP_ID', Tools::getValue('app_id'), false, null, $currentShopId);
+            Configuration::updateValue('ECOMAIL_CONSENT_MODE_V2', (int) Tools::getValue('consent_mode_v2'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_FORM_ID', Tools::getValue('form_id'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_FORM_ACCOUNT', Tools::getValue('form_account'), false, null, $currentShopId);
 
@@ -516,6 +518,27 @@ class ecomailemailmarketing extends Module
                         'name' => 'app_id',
                         'rows' => 20,
                     ],
+                    [
+                        'type' => 'switch',
+                        'class' => 't',
+                        'label' => $this->l('Google Consent V2'),
+                        'desc' => $this->l(
+                            'Adds the consentModeV2 parameter to the tracking code. Turn it on when your cookie banner uses Google Consent Mode V2'
+                        ),
+                        'name' => 'consent_mode_v2',
+                        'values' => [
+                            [
+                                'id' => 'active_on',
+                                'value' => 1,
+                                'label' => $this->l('Yes'),
+                            ],
+                            [
+                                'id' => 'active_off',
+                                'value' => 0,
+                                'label' => $this->l('No'),
+                            ],
+                        ],
+                    ],
                 ],
                 'submit' => [
                     'title' => $this->l('Save'),
@@ -600,6 +623,7 @@ class ecomailemailmarketing extends Module
         // Load current value
         $helper->fields_value['api_key'] = Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId);
         $helper->fields_value['app_id'] = Configuration::get('ECOMAIL_APP_ID', null, null, $currentShopId);
+        $helper->fields_value['consent_mode_v2'] = Configuration::get('ECOMAIL_CONSENT_MODE_V2', null, null, $currentShopId);
         $helper->fields_value['form_id'] = Configuration::get('ECOMAIL_FORM_ID', null, null, $currentShopId);
         $helper->fields_value['form_account'] = Configuration::get('ECOMAIL_FORM_ACCOUNT', null, null, $currentShopId);
         $helper->fields_value['list_id'] = Configuration::get('ECOMAIL_LIST_ID', null, null, $currentShopId);
@@ -954,6 +978,7 @@ class ecomailemailmarketing extends Module
         $this->context->smarty->assign(
             [
                 'ECOMAIL_APP_ID' => Configuration::get('ECOMAIL_APP_ID', null, null, $currentShopId),
+                'ECOMAIL_CONSENT_MODE_V2' => (bool) Configuration::get('ECOMAIL_CONSENT_MODE_V2', null, null, $currentShopId),
                 'ECOMAIL_FORM_ID' => Configuration::get('ECOMAIL_FORM_ID', null, null, $currentShopId),
                 'ECOMAIL_FORM_ACCOUNT' => Configuration::get('ECOMAIL_FORM_ACCOUNT', null, null, $currentShopId),
                 'EMAIL' => $this->context->cookie->email ?? '',

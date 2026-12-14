@@ -47,6 +47,8 @@ $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_c9cc8cce247e4
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_2205dc082ba550b67ad71e3e2241d9a6'] = 'Web tracking';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_97bee963d1538f6b4bb0be42200d4413'] = 'Wprowadź swój appID Ecomail ';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_d7a51fe812f0f60c49ead5944bc68486'] = 'Te informacje są potrzebne do aktywacji kodu śledzenia i śledzenia transakcji - tylko dla abonamentu Marketer+.';
+$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_9936f362647cdde2e537ffa18f325719'] = 'Google Consent V2';
+$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_1a5a25fefcbd8e65f37280f2631e0428'] = 'Dodaje parametr consentModeV2 do kodu śledzącego. Włącz, jeśli Twój baner cookies korzysta z Google Consent Mode V2';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_8c75142e77b6be2c7c91bcb7ee55fa41'] = 'Formularz rejestracyjny';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_dd76865b6ca63920cc30cef438623629'] = 'Wprowadź ID formularza Ecomail';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_a4b81b886f54cbda1c750cb2b7f0a082'] = 'Wartość js.id w kodzie formularza. Więcej informacji można znaleźć w centrum pomocy.';
