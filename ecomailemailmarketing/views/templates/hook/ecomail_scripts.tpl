@@ -33,7 +33,7 @@
       g.parentNode.insertBefore(n,g)
     }
   }(window,document,"script","//d70shl7vidtft.cloudfront.net/ecmtr-2.4.2.js","ecotrack"));
-  window.ecotrack('newTracker', 'cf', 'd2dpiwfhf3tz0r.cloudfront.net', { /* Initialise a tracker */  appId: '{$ECOMAIL_APP_ID|escape:'javascript':'UTF-8'}'});
+  window.ecotrack('newTracker', 'cf', 'd2dpiwfhf3tz0r.cloudfront.net', { /* Initialise a tracker */  appId: '{$ECOMAIL_APP_ID|escape:'javascript':'UTF-8'}'{if $ECOMAIL_CONSENT_MODE_V2}, consentModeV2: true{/if}});
 
   {if !empty($EMAIL|escape:'javascript':'UTF-8')}
     window.ecotrack('setUserId', '{$EMAIL|escape:'javascript':'UTF-8'}');

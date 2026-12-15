@@ -57,7 +57,7 @@ class ecomailemailmarketing extends Module
         $this->module_key = '3c90ebaffe6722aece11c7a66bc18bec';
         $this->name = 'ecomailemailmarketing';
         $this->tab = 'emailing';
-        $this->version = '2.2.4';
+        $this->version = '2.2.5';
         $this->author = 'Ecomail';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.0.0', 'max' => _PS_VERSION_];
@@ -79,6 +79,7 @@ class ecomailemailmarketing extends Module
             && $this->setDatabase()
             && $this->setHooks()
             && $this->createWebserviceKey()
+            && $this->ensureWebhookTokens()
             && $this->clearCache();
     }
 
@@ -116,6 +117,7 @@ class ecomailemailmarketing extends Module
             && $this->setDatabase()
             && $this->setHooks()
             && $this->createWebserviceKey()
+            && $this->ensureWebhookTokens()
             && $this->clearCache();
     }
 
@@ -135,10 +137,12 @@ class ecomailemailmarketing extends Module
         $configKeys = [
             'ECOMAIL_API_KEY',
             'ECOMAIL_APP_ID',
+            'ECOMAIL_CONSENT_MODE_V2',
             'ECOMAIL_FORM_ID',
             'ECOMAIL_FORM_ACCOUNT',
             'ECOMAIL_WEBSERVICE_KEY',
             'ECOMAIL_LIST_ID',
+            'ECOMAIL_WEBHOOK_TOKEN',
         ];
 
         foreach ($configKeys as $key) {
@@ -211,6 +215,11 @@ class ecomailemailmarketing extends Module
         $output = null;
         $currentShopId = (int) Shop::getContextShopID();
 
+        if (Tools::isSubmit('submitRegenerateWebhookToken') && $currentShopId) {
+            $this->regenerateWebhookToken($currentShopId);
+            $output .= $this->displayWarning($this->l('The webhook token has been regenerated. The old URL no longer works, paste the new URL into Ecomail.'));
+        }
+
         if (Tools::isSubmit('submit' . $this->name)) {
             $apiKey = Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_API_KEY', Tools::getValue('api_key'), false, null, $currentShopId);
@@ -235,6 +244,7 @@ class ecomailemailmarketing extends Module
             }
 
             Configuration::updateValue('ECOMAIL_APP_ID', Tools::getValue('app_id'), false, null, $currentShopId);
+            Configuration::updateValue('ECOMAIL_CONSENT_MODE_V2', (int) Tools::getValue('consent_mode_v2'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_FORM_ID', Tools::getValue('form_id'), false, null, $currentShopId);
             Configuration::updateValue('ECOMAIL_FORM_ACCOUNT', Tools::getValue('form_account'), false, null, $currentShopId);
 
@@ -293,12 +303,48 @@ class ecomailemailmarketing extends Module
                 $output .= $this->displayConfirmation($this->l('Connection to Ecomail is active.'));
             }
 
-            $shopUrl = $this->context->shop->getBaseURL(true, true);
-
-            $output .= $this->displayConfirmation($this->l('The webhook for updating contacts is at ') . ' <strong>' . $shopUrl . 'modules/ecomailemailmarketing/webhook.php</strong>');
+            if ($currentShopId) {
+                $output .= $this->displayWebhookUrl($currentShopId);
+            }
         }
 
         return $output . $this->displayForm();
+    }
+
+    private function displayWebhookUrl(int $shopId): string
+    {
+        if (!Configuration::get('ECOMAIL_WEBHOOK_TOKEN', null, null, $shopId)) {
+            $this->regenerateWebhookToken($shopId);
+        }
+
+        $this->context->smarty->assign(
+            [
+                'webhook_url' => $this->context->shop->getBaseURL(true, true) . 'modules/ecomailemailmarketing/webhook.php?token='
+                    . Configuration::get('ECOMAIL_WEBHOOK_TOKEN', null, null, $shopId),
+                'regenerate_action' => AdminController::$currentIndex . '&configure=' . $this->name
+                    . '&token=' . Tools::getAdminTokenLite('AdminModules'),
+            ]
+        );
+
+        return $this->context->smarty->fetch($this->local_path . 'views/templates/admin/webhook.tpl');
+    }
+
+    public function ensureWebhookTokens(): bool
+    {
+        foreach (Shop::getShops(false, null, true) as $shopId) {
+            if (!Configuration::get('ECOMAIL_WEBHOOK_TOKEN', null, null, (int) $shopId)
+                && !$this->regenerateWebhookToken((int) $shopId)
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function regenerateWebhookToken(int $shopId): bool
+    {
+        return Configuration::updateValue('ECOMAIL_WEBHOOK_TOKEN', bin2hex(random_bytes(32)), false, null, $shopId);
     }
 
     public function displayForm(): string
@@ -516,6 +562,27 @@ class ecomailemailmarketing extends Module
                         'name' => 'app_id',
                         'rows' => 20,
                     ],
+                    [
+                        'type' => 'switch',
+                        'class' => 't',
+                        'label' => $this->l('Google Consent V2'),
+                        'desc' => $this->l(
+                            'Adds the consentModeV2 parameter to the tracking code. Turn it on when your cookie banner uses Google Consent Mode V2'
+                        ),
+                        'name' => 'consent_mode_v2',
+                        'values' => [
+                            [
+                                'id' => 'active_on',
+                                'value' => 1,
+                                'label' => $this->l('Yes'),
+                            ],
+                            [
+                                'id' => 'active_off',
+                                'value' => 0,
+                                'label' => $this->l('No'),
+                            ],
+                        ],
+                    ],
                 ],
                 'submit' => [
                     'title' => $this->l('Save'),
@@ -600,6 +667,7 @@ class ecomailemailmarketing extends Module
         // Load current value
         $helper->fields_value['api_key'] = Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId);
         $helper->fields_value['app_id'] = Configuration::get('ECOMAIL_APP_ID', null, null, $currentShopId);
+        $helper->fields_value['consent_mode_v2'] = Configuration::get('ECOMAIL_CONSENT_MODE_V2', null, null, $currentShopId);
         $helper->fields_value['form_id'] = Configuration::get('ECOMAIL_FORM_ID', null, null, $currentShopId);
         $helper->fields_value['form_account'] = Configuration::get('ECOMAIL_FORM_ACCOUNT', null, null, $currentShopId);
         $helper->fields_value['list_id'] = Configuration::get('ECOMAIL_LIST_ID', null, null, $currentShopId);
@@ -954,6 +1022,7 @@ class ecomailemailmarketing extends Module
         $this->context->smarty->assign(
             [
                 'ECOMAIL_APP_ID' => Configuration::get('ECOMAIL_APP_ID', null, null, $currentShopId),
+                'ECOMAIL_CONSENT_MODE_V2' => (bool) Configuration::get('ECOMAIL_CONSENT_MODE_V2', null, null, $currentShopId),
                 'ECOMAIL_FORM_ID' => Configuration::get('ECOMAIL_FORM_ID', null, null, $currentShopId),
                 'ECOMAIL_FORM_ACCOUNT' => Configuration::get('ECOMAIL_FORM_ACCOUNT', null, null, $currentShopId),
                 'EMAIL' => $this->context->cookie->email ?? '',

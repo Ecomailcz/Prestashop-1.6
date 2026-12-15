@@ -47,6 +47,8 @@ $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_c9cc8cce247e4
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_2205dc082ba550b67ad71e3e2241d9a6'] = 'Sledování uživatelů';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_97bee963d1538f6b4bb0be42200d4413'] = 'Vložte Vaše appId';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_d7a51fe812f0f60c49ead5944bc68486'] = 'Tento údaj slouží pro aktivaci trackovacího kódu a sledování transakcí - pouze pro tarif Marketer+';
+$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_9936f362647cdde2e537ffa18f325719'] = 'Google Consent V2';
+$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_1a5a25fefcbd8e65f37280f2631e0428'] = 'Přidá do trackovacího kódu parametr consentModeV2. Zapněte, pokud váš cookie banner používá Google Consent Mode V2';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_8c75142e77b6be2c7c91bcb7ee55fa41'] = 'Formulář';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_dd76865b6ca63920cc30cef438623629'] = 'Vložte ID Ecomail formuláře';
 $_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_a4b81b886f54cbda1c750cb2b7f0a082'] = 'Hodnota js.id v kódu formuláře. Více informací se dozvíte v nápovědě';
@@ -75,3 +77,10 @@ $_MODULE['<{ecomailemailmarketing}prestashop>configure_95fcc7da301be569ee1c251fc
 $_MODULE['<{ecomailemailmarketing}prestashop>configure_2e92ae79ff32b37fee4368a594792183'] = 'Chyba spojení';
 $_MODULE['<{ecomailemailmarketing}prestashop>configure_c79bac294efc7c2a721c2b8530442f18'] = 'Úspěšně zaregistrováno';
 $_MODULE['<{ecomailemailmarketing}prestashop>configure_cd58140a9aa13868d21d092e927cc7f1'] = 'Propojený api klíč';
+$_MODULE['<{ecomailemailmarketing}prestashop>ecomailemailmarketing_2a85b29bf1055798a1144077b9dbe7e5'] = 'Token webhooku byl přegenerován. Původní URL už nefunguje, vložte novou URL do Ecomailu.';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_c4b33792292bb691dc4144892a00cf73'] = 'Webhook pro aktualizaci kontaktů';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_dc381cc648d177a68beb29dc80331ed4'] = 'Po aktualizaci modulu vložte novou URL do Ecomailu, jinak se odhlášení z Ecomailu do e-shopu nebudou propisovat.';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_f6fbe160798aca7d6cb1de7a070405c3'] = 'Tuto URL vložte do Ecomailu (Nastavení seznamu → Webhook).';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_5fb63579fc981698f97d55bfecb213ea'] = 'Kopírovat';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_210708941573b73cbf034f352a9dc13a'] = 'Současná URL okamžitě přestane fungovat. Opravdu přegenerovat token?';
+$_MODULE['<{ecomailemailmarketing}prestashop>webhook_580ca5fd5f629e784a0d32c9115d9cfd'] = 'Přegenerovat token';

@@ -24,6 +24,34 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    echo json_encode(['error' => 'Method not allowed']);
+    exit;
+}
+
+$token = Tools::getValue('token');
+$isTokenValid = false;
+
+if (is_string($token) && $token !== '') {
+    foreach (Shop::getShops(false, null, true) as $shopId) {
+        $storedToken = (string) Configuration::get('ECOMAIL_WEBHOOK_TOKEN', null, null, (int) $shopId);
+
+        if ($storedToken !== '' && hash_equals($storedToken, $token)) {
+            $isTokenValid = true;
+        }
+    }
+}
+
+if (!$isTokenValid) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Invalid token']);
+    exit;
+}
+
 $requestJson = Tools::file_get_contents('php://input');
 
 if ($requestJson) {
