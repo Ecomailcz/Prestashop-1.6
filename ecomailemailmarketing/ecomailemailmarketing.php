@@ -291,7 +291,7 @@ class ecomailemailmarketing extends Module
 
         if (Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId) && !$this->getAPI()->getListsCollection()) {
             $output .= $this->displayError($this->l('Unable to connect to Ecomail. Please check your API key.'));
-            PrestaShopLogger::addLog('Ecomail failed. Current shop ID ' . $currentShopId . ' API key ' . Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId));
+            PrestaShopLogger::addLog('Ecomail failed. Current shop ID ' . $currentShopId . ' API key ****' . substr((string) Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId), -4));
         }
 
         if (Configuration::get('ECOMAIL_API_KEY', null, null, $currentShopId) && $this->getAPI()->getListsCollection()) {
